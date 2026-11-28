@@ -160,3 +160,29 @@ def test_subtree_repair_non_mst_reopen_and_bridge_cases():
     assert cost_k == pytest.approx(cost_r)
     assert repair.delta_logs[-1]["event_type"] == "SUBTREE_DISCONNECTED"
     assert _canonical_edge_set(mst_k) == _canonical_edge_set(mst_r)
+
+
+def test_simple_graph_visualizer_supports_mst_edges_and_node_paths(monkeypatch):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from core.visualizer import SimpleGraphVisualizer
+
+    monkeypatch.setattr(plt, "show", lambda: None)
+
+    model = _build_kbp_26_model()
+    solver = StaticKruskal(model)
+    mst_edges, _ = solver.run(0, 25)
+
+    viz = SimpleGraphVisualizer(model.nx_graph)
+    # 1) MST edge list [(u, v, w), ...] with highlighted_edge must not crash
+    viz.draw_snapshot("Case 28 MST", active_path=mst_edges, highlighted_edge=(4, 6))
+    plt.close("all")
+
+    # 2) Single-edge MST list must also render cleanly
+    viz.draw_snapshot("Single MST Edge", active_path=[(0, 1, 465.0)])
+    plt.close("all")
+
+    # 3) Classic pathfinding node sequence [u0, u1, u2] continues working unchanged
+    viz.draw_snapshot("Node Path", active_path=[0, 1, 2])
+    plt.close("all")

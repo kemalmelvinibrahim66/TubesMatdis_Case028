@@ -65,18 +65,33 @@ class SimpleGraphVisualizer:
                 arrowsize=20,
             )
 
-        # 4. Highlight Rute Hasil Algoritma (Warna Hijau Tebal)
-        if active_path and len(active_path) > 1:
-            path_edges = list(zip(active_path[:-1], active_path[1:]))
-            nx.draw_networkx_edges(
-                self.graph,
-                self.pos,
-                edgelist=path_edges,
-                edge_color="green",
-                width=4,
-                arrows=True,
-                arrowsize=20,
+        # 4. Highlight Rute / Sisi MST Hasil Algoritma (Warna Hijau Tebal)
+        if active_path:
+            is_edge_list = (
+                isinstance(active_path[0], (tuple, list))
+                and len(active_path[0]) >= 2
             )
+            if is_edge_list:
+                path_edges = [(edge[0], edge[1]) for edge in active_path]
+                nx.draw_networkx_edges(
+                    self.graph,
+                    self.pos,
+                    edgelist=path_edges,
+                    edge_color="green",
+                    width=4,
+                    arrows=False,
+                )
+            elif len(active_path) > 1:
+                path_edges = list(zip(active_path[:-1], active_path[1:]))
+                nx.draw_networkx_edges(
+                    self.graph,
+                    self.pos,
+                    edgelist=path_edges,
+                    edge_color="green",
+                    width=4,
+                    arrows=True,
+                    arrowsize=20,
+                )
 
         plt.axis("off")
         plt.tight_layout()
